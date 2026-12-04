@@ -37,7 +37,7 @@ da_all_hap = subset(da_all_hap, select = -strand)
 out = da_all_hap[, c("chrom", "start", "end", "length", "state", "mean_prob",
                      "snps", "admixpopvariants", "AltaiNeandertal", "Vindija33.19",
                      "Denisova", "Chagyrskaya.Phalanx", "name", "haplotype",
-                     "pop", "region", "id")]
+                     "pop", "region")]
 out$id = paste0(out$name, "_", out$haplotype)
 write.table(out, file.path(hmmix_dir, "MXB_haploid_imputed_fragments_len_and_similarity_filtered.txt"), col.names = TRUE, row.names = FALSE, quote = FALSE, sep = "\t")
 
