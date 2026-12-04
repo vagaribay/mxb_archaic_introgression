@@ -1,7 +1,7 @@
 ### Written by Valeria Anorve-Garibay
 
 # Recovery of high-confidence WGS archaic segments in the imputed data (SI 4.1)
-# high-confidence WGS segments: >= 40 kb and >= 10 archaic variants (admixpopvariants)
+# high-confidence WGS segments: >= 40 kb and >= 10 archaic variants (admixpopvariants, decoded from hmmix)
 # for each individual, a WGS segment is recovered if it has >= 1 bp overlap with an imputed archaic segment
 # result: imputation recovers 99.8% of the high-confidence WGS segments (Supplementary Fig. 2a)
 
