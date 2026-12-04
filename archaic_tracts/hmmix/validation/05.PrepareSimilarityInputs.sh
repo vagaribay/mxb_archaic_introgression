@@ -10,7 +10,7 @@
 # e.g. 'sbatch --array=1-22 05.PrepareSimilarityInputs.sh'
 
 # paths
-# HGDP WGS (GRCh38, statistically phased)
+# HGDP WGS (GRCh38)
 hgdp_vcf=/path/to/HGDP_GRCh38/hgdp_wgs.20190516.statphase.autosomes.vcf.gz
 # Biaka individual IDs (column 1)
 biaka_ids=/path/to/HGDP/Biaka.Individuals
