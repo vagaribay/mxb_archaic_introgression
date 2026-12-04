@@ -63,6 +63,7 @@ for (ind in MXB_WGS_IDs) {
   out = as.data.frame(imputed_gr_ind)
   out = out[, c("seqnames", "start", "end", "label", "ind")]
   colnames(out) = c("chrom", "start", "end", "label", "ind")
+  out$SEGMENT_ID = paste0(out$chrom, "_", out$start, "_", out$end)
   out.file = file.path(out_dir, "bed_files", paste0(ind, "_FragmentsInImputed-Raw.bed"))
   write.table(out, out.file, sep = "\t", quote = FALSE, row.names = FALSE, col.names = TRUE)
   out_files = rbind(out_files, out)
