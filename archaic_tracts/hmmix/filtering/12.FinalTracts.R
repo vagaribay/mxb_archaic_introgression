@@ -12,13 +12,15 @@ library(dplyr)
 
 # paths
 hmmix_dir = "/Users/valeriaanorve-garibay/desktop/projects/mxb-archaic-introgression/output/hmmix/1KGP_HGDP_MXB_MCPS_hmmix"
+# archaic allele counts per tract (11.CountArchaicAlleles.sh)
+ac_dir = file.path(hmmix_dir, "trac_arc_counts")
 
 # haplotype tracts after the length and similarity filters (09.BackToHaplotypes.R)
 haploid_tracts = read.table(file.path(hmmix_dir, "MXB_haploid_imputed_fragments_len_and_similarity_filtered.txt"), sep = "\t", header = TRUE)
 haploid_tracts$segment_id = paste0(haploid_tracts$chrom, "_", haploid_tracts$start, "_", haploid_tracts$end)
 
 # archaic allele counts per tract (11.CountArchaicAlleles.sh)
-tract_files = list.files(hmmix_dir, full.names = TRUE, pattern = "MXB_ac_haploid_imputed_fragments_")
+tract_files = list.files(ac_dir, full.names = TRUE, pattern = "MXB_ac_haploid_imputed_fragments_")
 tract_da = rbindlist(lapply(tract_files, fread))
 
 da_tracts = haploid_tracts %>%
