@@ -4,7 +4,7 @@
 # 1. Archaic Shared: imputed introgressed segments that overlap an introgressed segment in the WGS data
 #    (using the unfiltered WGS archaic calls)
 # 2. Archaic New: imputed introgressed segments with no overlap with any WGS introgressed segment
-# 3. Non-archaic: regions where no introgression was inferred in the imputed data across all individuals,
+# 3. Non-archaic: regions where no introgression was inferred in the imputed data of the 50 individuals with WGS,
 #    restricted to >= 40 kb and to the hg38 callable genome, excluding centromeres, short arms and heterochromatin
 # outputs: per-individual bed files (input for 06.ArchaicSimilarity.py), ImputedFragments-Raw.txt and FragmentsInImputed-Human.bed
 
@@ -71,17 +71,18 @@ for (ind in MXB_WGS_IDs) {
 write.table(out_files, file.path(out_dir, "ImputedFragments-Raw.txt"), col.names = TRUE, row.names = FALSE, sep = "\t", quote = FALSE)
 
 # 3. Non-archaic regions
-# regions called Human in some individual and never called Archaic in any individual of the imputed data
+# regions called Human in the imputed data and never called Archaic in the imputed data of the 50 individuals with WGS
 mxb_imputed = read.table(file.path(hmmix_dir, "hg38_MXB-imputed_segments_raw.txt"), header = TRUE, sep = "\t")
 mxb_imputed.human = mxb_imputed[which(mxb_imputed$state == "Human"),]
 mxb_imputed.human = mxb_imputed.human[mxb_imputed.human$chrom != "chrX",]
 Imputed.Human.GR = makeGRangesFromDataFrame(mxb_imputed.human, keep.extra.columns = TRUE)
 
-# archaic segments (all individuals), used to subtract any introgressed region
+# archaic segments in the imputed data of the 50 individuals with WGS, used to subtract any introgressed region
 mxb_imputed.archaic = mxb_imputed[which(mxb_imputed$state == "Archaic"),]
+mxb_imputed.archaic = mxb_imputed.archaic[mxb_imputed.archaic$name %in% MXB_WGS_IDs,]
 Imputed.Archaic.GR = makeGRangesFromDataFrame(mxb_imputed.archaic, keep.extra.columns = TRUE)
 
-# Human anywhere minus Archaic anywhere
+# Human regions minus archaic segments of the 50 individuals
 Human_Regions = GenomicRanges::setdiff(reduce(Imputed.Human.GR), reduce(Imputed.Archaic.GR))
 
 # exclude centromeres, short arms and heterochromatin
