@@ -1,12 +1,3 @@
-### Written by Valeria Anorve-Garibay
-
-# Supplementary Figure 2
-# a. % of high-confidence WGS archaic segments recovered in the unfiltered imputed genomes (03.FragmentRecovery.R)
-# b. total length introgressed and % of the genome introgressed in WGS and imputed genomes, before and after filtering
-# filtered: WGS >= 40 kb and >= 10 archaic variants; imputed >= 40 kb and similarity > 0.95 (individual level)
-# also prints the mean number of segments per individual in WGS and imputed genomes (1,992 vs 2,186)
-
-library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(cowplot)
@@ -16,7 +7,7 @@ library(ggpubr)
 hmmix_dir = "/Users/valeriaanorve-garibay/desktop/projects/mxb-archaic-introgression/output/hmmix/1KGP_HGDP_MXB_MCPS_hmmix"
 out_file = "/Users/valeriaanorve-garibay/desktop/comp_bio_phd/thesis_work/aim1/figures/supp/S2.png"
 
-# hg38 callable genome (bp); segments are per haplotype, so the diploid genome is 2 x 2,550,757,832
+# hg38 callable genome (bp); tracts are per haplotype, so the diploid genome is 2 x 2,550,757,832
 callable_genome = 2550757832
 
 # imputed and WGS archaic segments
@@ -74,12 +65,10 @@ summarise_segments = function(da, version, geno_type) {
 
 raw_wgs = summarise_segments(mxb_wgs, "raw", "WGS")
 filtered_wgs = summarise_segments(mxb_wgs_hc, "filtered", "WGS")
-raw_imputed = summarise_segments(mxb_imputed, "raw", "Imputed")
-raw_imputed = raw_imputed[raw_imputed$name %in% raw_wgs$name,]
+raw_imputed = summarise_segments(mxb_imputed[mxb_imputed$name %in% raw_wgs$name,], "raw", "Imputed")
 
-# filtered imputed segments: >= 40 kb and similarity > 0.95, individual level (08.FilterImputedSegments.R)
-filtered_imputed = read.table(file.path(hmmix_dir, "MXB_all_kept_fragments_xind_len_sim_filtered.txt"), header = TRUE, sep = "\t")
-filtered_imputed$name = filtered_imputed$ind
+# final haplotype tracts (12.FinalTracts.R)
+filtered_imputed = read.table(file.path(hmmix_dir, "MXB_all_kept_fragments_xhap_stringent_further_len_filtered_archaic_count.txt"), header = TRUE, sep = "\t")
 filtered_imputed.plt = summarise_segments(filtered_imputed, "filtered", "Imputed")
 filtered_imputed.plt = filtered_imputed.plt[filtered_imputed.plt$name %in% raw_wgs$name,]
 
@@ -87,9 +76,12 @@ da.plt = bind_rows(raw_wgs, filtered_wgs, raw_imputed, filtered_imputed.plt)
 da.plt$geno_type = factor(da.plt$geno_type, levels = c("WGS", "Imputed"))
 da.plt$version = factor(da.plt$version, levels = c("raw", "filtered"))
 
-# mean number of segments per individual (1,992 WGS vs 2,186 imputed)
+# mean number of hmmix segments per individual, WGS vs imputed (1,992 vs 2,186)
 mean(da.plt$n_fragments[which(da.plt$version == "raw" & da.plt$geno_type == "WGS")])
 mean(da.plt$n_fragments[which(da.plt$version == "raw" & da.plt$geno_type == "Imputed")])
+
+# mean total length (Mb) and % of genome introgressed per group
+da.plt %>% group_by(geno_type, version) %>% summarise(mean_Mb = mean(len) / 1e6, mean_pct = mean(aut_pbp) * 100, .groups = "drop")
 
 scale_factor = max(da.plt$len / 1e6) / max(da.plt$aut_pbp * 100)
 
