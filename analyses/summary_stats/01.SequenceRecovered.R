@@ -30,14 +30,16 @@ union_gb = function(da) {
 mxb_raw = read.table(MXB_RAW, header = TRUE, sep = "\t")
 mxb_raw = mxb_raw[which(mxb_raw$state == "Archaic"), ]
 nrow(mxb_raw) # candidate archaic segments
-length(unique(paste0(mxb_raw$chrom, "_", mxb_raw$start, "_", mxb_raw$end))) # unique segments
+mxb_raw_gr = makeGRangesFromDataFrame(transform(mxb_raw, start = start + 1))
+length(GenomicRanges::disjoin(mxb_raw_gr)) # unique segments based on start-end positions
 mxb_raw_gb = union_gb(mxb_raw)
 mxb_raw_gb
 
 # MXB final tracts (SI 4.3)
 final = read.table(FINAL_TRACTS, header = TRUE, sep = "\t")
 nrow(final) # high-confidence archaic segments
-length(unique(paste0(final$chrom, "_", final$start, "_", final$end))) # unique segments
+final_gr = makeGRangesFromDataFrame(transform(final, start = start + 1))
+length(GenomicRanges::disjoin(final_gr)) # unique segments based on start-end positions
 final_gb = union_gb(final)
 round(final_gb, 3) # Gb covered
 round(final_gb * 1e9 / GENOME_SIZE * 100) # % of callable autosomal genome
@@ -71,4 +73,5 @@ seq_recovered = data.frame(
 seq_recovered$filtered_genome_pct = round(seq_recovered$filtered_gb * 1e9 / GENOME_SIZE * 100)
 seq_recovered
 write.table(seq_recovered, file.path(OUT, "sequence_recovered.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
+
  
