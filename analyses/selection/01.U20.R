@@ -2,7 +2,7 @@
 # U20 per non-overlapping 40 kb window (SI 8.1)
 # U_AFR,MXB,ARC(1%, 20%, 100%): archaic alleles at < 1% in African individuals and > 20% in MXB
 # counted separately for Neanderthal-specific (n_only), Denisovan-specific (d_only) and shared archaic alleles
-# Archaic alleles from archaic_tracts/hmmix/filtering/10.ArchaicSNPs.py (fixed version)
+# Archaic alleles from archaic_tracts/hmmix/filtering/10.ArchaicSNPs.py 
 # Every archaic allele is < 1% in Africans by definition, so the allele passing w is always the archaic allele
 
 library(GenomicRanges)
