@@ -1,7 +1,8 @@
 ### Written by Valeria Anorve-Garibay
-# Assigns each Mexican municipality to one of the seven geographic regions defined in ref. 2 (SI 7.1)
+# Assigns each Mexican municipality to one of the seven geographic regions defined in ref. 2 (Sohail et al. 2023) (SI 7.1)
 # Assigns each MXB individual to a municipality from its INEGI locality code
-# Region assignment modified from Majo's script
+# Region assignment modified from Majo's (María J. Palma-Martínez, from Sohail et al. 2023) script
+
 
 library(mxmaps)
 library(dplyr)
