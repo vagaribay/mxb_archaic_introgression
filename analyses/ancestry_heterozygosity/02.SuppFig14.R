@@ -33,12 +33,12 @@ make_pairs_plot = function(df, text_size = 12, facet_by = NULL) {
     as.data.frame()
   df$stars_cont = p_to_stars(df$p_cont_bonf)
   df$stars_arc = p_to_stars(df$p_arc_bonf)
-  
+
   plot_pairs = df %>%
     dplyr::select(pair, prop_cont, mean_cont, dplyr::any_of(facet_by)) %>%
     pivot_longer(cols = c(prop_cont, mean_cont), names_to = "type", values_to = "prop") %>%
     mutate(type = factor(type, levels = c("prop_cont", "mean_cont"), labels = c("Observed", "Expected")))
-  
+
   p = ggplot(plot_pairs, aes(x = pair, y = prop, fill = type)) +
     geom_col(position = position_dodge(width = 0.9), color = "black", width = 0.7) +
     geom_errorbar(data = df, aes(x = pair, ymin = mean_cont - sd_cont, ymax = mean_cont + sd_cont),
@@ -52,7 +52,7 @@ make_pairs_plot = function(df, text_size = 12, facet_by = NULL) {
     geom_text(data = df, aes(x = pair_num + 0.22, y = -0.02, label = paste0(round(mean_arc * 100, 2), "%")),
               inherit.aes = FALSE, size = text_size / 4, color = "#56B4E9") +
     scale_fill_manual(values = c("Observed" = "gray70", "Expected" = "white")) +
-    labs(y = "Proportion", x = "Local ancestry background", fill = "") +
+    labs(y = "Proportion", x = "", fill = "") +
     theme_cowplot() +
     theme(
       legend.position = "top",
