@@ -45,7 +45,7 @@ pltA = ggplot(seq_long, aes(x = dataset, y = total_gb, fill = type, color = type
 # b
 summaries = read.table(file.path(SUMM, "per_individual_summary.txt"), header = TRUE, sep = "\t")
 summaries$new_region = factor(summaries$new_region,
-  levels = c("MXB", "AMERICA", "EUROPE", "CENTRAL_SOUTH_ASIA", "EAST_ASIA", "MIDDLE_EAST", "OCEANIA"))
+                              levels = c("MXB", "AMERICA", "EUROPE", "CENTRAL_SOUTH_ASIA", "EAST_ASIA", "MIDDLE_EAST", "OCEANIA"))
 scale_factor = max(summaries$total_length / 1e6) / max(summaries$aut_pb * 100)
 
 pltB = ggplot(summaries, aes(x = new_region, y = total_length / 1e6)) +
