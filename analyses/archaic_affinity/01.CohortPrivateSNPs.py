@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 ### Written by Valeria Anorve-Garibay
 
 # Cohort-private SNPs for the genetic affinity of introgressed haplotypes to archaic genomes (SI 5)
