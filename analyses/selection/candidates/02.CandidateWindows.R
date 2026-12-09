@@ -3,7 +3,6 @@
 # U20 is the maximum of the Neanderthal-specific, Denisovan-specific and shared archaic allele counts per 40 kb window (01.U20.R)
 # Candidates are windows with U20 above the genome-wide 99th percentile and archaic-tract frequency > 20%
 # Archaic-tract frequency is the number of haplotypes with a final hmmix tract overlapping the window (>= 1 bp) over all haplotypes
-# Candidate windows are annotated with overlapping NCBI RefSeq genes
 
 library(data.table)
 library(dplyr)
@@ -16,7 +15,6 @@ OUT = file.path(BASE, "output/selection")
 U20 = file.path(OUT, "U20_AFR_MXB_Neanderthal_Denisova_40kbwindows.txt")
 WINDOWS = file.path(OUT, "hg38_windows_40kb.txt")
 FINAL_TRACTS = file.path(HMMIX, "MXB_all_kept_fragments_xhap_stringent_further_len_filtered_archaic_count.txt")
-REFSEQ = file.path(BASE, "output/joint_lai/analysis/refseq_ai_candidates_to_test_for_lai.txt")
 
 U20_QUANTILE = 0.99
 FREQ_THRESHOLD = 0.2
@@ -68,31 +66,12 @@ table(candidates$label)
 ambiguous = candidates[candidates$label == "Ambiguous", c("n_uniq", "d_uniq", "shared")]
 table(ambiguous$n_uniq == ambiguous$shared & ambiguous$n_uniq > ambiguous$d_uniq) # should all be TRUE
 candidates$label[candidates$label == "Ambiguous"] = "Shared"
-table(candidates$label) # main text: 369 Neanderthal-specific, 6 Denisovan-specific, 51 shared
+table(candidates$label) # main text: 380 Neanderthal-specific, 6 Denisovan-specific, 52 shared
 
 # windows above the 99.99th percentile of U20 or archaic-tract frequency, labeled in Fig. 3a
 th_u_9999 = quantile(regions$U, probs = 0.9999, na.rm = TRUE)
 th_f_9999 = quantile(regions$freq, probs = 0.9999, na.rm = TRUE)
 candidates$highlight = candidates$U > th_u_9999 | candidates$freq > th_f_9999
-
-# overlapping RefSeq genes, one row per window
-genes_refseq = read.table(REFSEQ, sep = "\t", header = FALSE, quote = "")
-colnames(genes_refseq) = c("t_id", "chrom", "start", "end", "gene_name", "id", "annot")
-genes_refseq = genes_refseq[!grepl("n/a", genes_refseq$annot), ]
-genes_refseq.gr = makeGRangesFromDataFrame(genes_refseq, keep.extra.columns = TRUE)
-
-candidates.gr = makeGRangesFromDataFrame(candidates, keep.extra.columns = TRUE)
-hits = findOverlaps(candidates.gr, genes_refseq.gr)
-window2gene = unique(data.frame(
-  window_id = candidates.gr$window_id[queryHits(hits)],
-  gene_name = genes_refseq.gr$gene_name[subjectHits(hits)]
-)) %>%
-  group_by(window_id) %>%
-  summarise(gene_name = paste(unique(gene_name), collapse = ";"), .groups = "drop")
-
-candidates = candidates %>%
-  left_join(window2gene, by = "window_id")
-sum(!is.na(candidates$gene_name)) # candidate windows overlapping genes
 
 write.table(regions, file.path(OUT, "U20_tract_freq_40kb_windows.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
 write.table(candidates, file.path(OUT, "AI_candidate_windows.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
