@@ -2,7 +2,7 @@
 # U20 per non-overlapping 40 kb window (SI 8.1)
 # U_AFR,MXB,ARC(1%, 20%, 100%): archaic alleles at < 1% in African individuals and > 20% in MXB
 # counted separately for Neanderthal-specific (n_only), Denisovan-specific (d_only) and shared archaic alleles
-# Archaic alleles from archaic_tracts/hmmix/filtering/10.ArchaicSNPs.py 
+# Archaic alleles from archaic_tracts/hmmix/filtering/10.ArchaicSNPs.py (fixed version)
 # Every archaic allele is < 1% in Africans by definition, so the allele passing w is always the archaic allele
 
 library(GenomicRanges)
@@ -22,6 +22,8 @@ dir.create(OUT, showWarnings = FALSE, recursive = TRUE)
 chrom_lengths = seqlengths(getGenome("hg38"))[paste0("chr", 1:22)]
 windows_40kb = as.data.frame(tileGenome(seqlengths = chrom_lengths, tilewidth = 40000, cut.last.tile.in.chrom = TRUE))[, 1:3]
 colnames(windows_40kb) = c("chrom", "start", "end")
+# chrom as character, a factor would index archaic_split by level number instead of name
+windows_40kb$chrom = as.character(windows_40kb$chrom)
 write.table(windows_40kb, file.path(OUT, "hg38_windows_40kb.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
 
 files = list.files(ARCHAIC_SNPS, full.names = TRUE, pattern = "ArchaicSNP-List.txt")
@@ -35,7 +37,7 @@ for (col in c("n_only", "d_only", "shared")) {
 compute_U = function(da, windows, w, x) {
   archaic_split = split(da, da$CHROM)
   res_list = lapply(split(windows, windows$chrom), function(subset) {
-    archaic_subset = archaic_split[[unique(subset$chrom)]]
+    archaic_subset = archaic_split[[as.character(unique(subset$chrom))]]
     if (is.null(archaic_subset)) return(NULL)
     window_stats = lapply(seq_len(nrow(subset)), function(i) {
       snps_in_window = archaic_subset[archaic_subset$POS >= subset$start[i] & archaic_subset$POS <= subset$end[i], ]
