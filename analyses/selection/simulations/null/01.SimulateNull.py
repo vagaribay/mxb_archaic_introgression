@@ -30,7 +30,7 @@ NEA_PULSE_TIME = 2069
 
 
 # true introgressed tracts from the migration table and the tree sequence
-# function by Mayra Banuelos with modifications from David Peede
+# function by Mayra Banuelos, David Peede and Jazeps Medina Tretmanis
 def IntrogressedTracts(ts, target_populations, intro_populations, introgression_times):
     ret = []
     migration_table = ts.dump_tables().migrations
