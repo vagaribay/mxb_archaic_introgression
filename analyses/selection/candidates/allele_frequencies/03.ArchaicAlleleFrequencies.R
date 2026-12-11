@@ -52,11 +52,26 @@ med[, .(
   full_order = mean(MXB_WGS >= MXB & MXB >= MXL & MXL >= EAS & EAS >= EUR)
 )] # fraction of regions
 
-# Supp. Table 2: ancestry backgrounds (07) and median, min and max archaic allele frequency per group
+# U20 recomputed within the merged region boundaries (same definition as candidates/01.U20.R)
+for (col in c("n_only", "d_only", "shared")) {
+  snps_regions[[col]] = as.logical(snps_regions[[col]])
+}
+snps_regions[, U_site := (((1 - ALT_FREQ_afr) < 0.01) & ((1 - ALT_FREQ_ooa) > 0.2)) | ((ALT_FREQ_afr < 0.01) & (ALT_FREQ_ooa > 0.2))]
+u20_regions = snps_regions[, .(
+  n_uniq = sum(n_only & U_site, na.rm = TRUE),
+  d_uniq = sum(d_only & U_site, na.rm = TRUE),
+  shared = sum(shared & U_site, na.rm = TRUE)
+), by = genomic_region]
+u20_regions[, U20_region := pmax(n_uniq, d_uniq, shared)]
+summary(u20_regions$U20_region)
+
+# Supp. Table 2: ancestry backgrounds (07), U20 within each region and median, min and max archaic allele frequency per group
 freq_cols = as.vector(outer(c("median", "min", "max"), GROUPS, paste, sep = "_"))
 allele_wide = allele_wide[, c("genomic_region", "n_snps", freq_cols), with = FALSE]
 setnames(allele_wide, freq_cols, paste0("archaic_freq_", freq_cols))
-supp_table2 = merge(fread(ANCESTRY_TABLE), allele_wide, by = "genomic_region", all.x = TRUE)
+supp_table2 = merge(fread(ANCESTRY_TABLE), u20_regions, by = "genomic_region", all.x = TRUE)
+supp_table2 = merge(supp_table2, allele_wide, by = "genomic_region", all.x = TRUE)
 supp_table2 = supp_table2[order(-average_prop)]
 nrow(supp_table2) # 109
 fwrite(supp_table2, file.path(SEL, "SuppTable2_AI_candidate_regions.txt"), sep = "\t")
+
