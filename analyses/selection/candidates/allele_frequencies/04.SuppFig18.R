@@ -37,10 +37,10 @@ plt = ggplot(freq_top, aes(group, archaic_freq, colour = group)) +
   scale_colour_manual(values = group_colors) +
   guides(colour = guide_legend(override.aes = list(alpha = 1, size = 3))) +
   facet_wrap(~ genes, ncol = 5) +
-  labs(y = "Archaic Allele Frequency", x = NULL, colour = NULL) +
+  labs(y = "Archaic allele frequency", x = NULL, colour = NULL) +
   theme_cowplot() +
   theme(
-    strip.text = element_text(face = "bold.italic", size = 8),
+    strip.text = element_text(face = "bold.italic", size = 6),
     legend.position = "bottom",
     axis.text = element_text(colour = "black"),
     axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)
