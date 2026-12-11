@@ -60,8 +60,8 @@ caption = paste(
   "Ancestry backgrounds give the proportion of introgressed and non-introgressed haplotypes on AFR, EUR or AMR backgrounds, averaged across the same subwindows.",
   "Archaic allele frequencies are computed across all archaic SNPs in each region that were genotyped in all five groups (n shown), not only the U20 alleles.",
   "We report the median, with the range in parentheses (SI 8.4).",
-  "MXB-WGS includes 50 MXB individuals with >95% AMR ancestry. MXB includes the remaining MXB individuals (68% AMR ancestry on average).",
-  "MXL (49% AMR ancestry on average), EAS and EUR individuals are from 1KGP."
+  "MXB-WGS includes 50 MXB individuals with >95% AMR ancestries. MXB includes the remaining MXB individuals (68% AMR ancestries on average).",
+  "MXL (49% AMR ancestries on average), East Asian (EAS) and European (EUR) individuals are from 1KGP."
 )
 
 wb = createWorkbook()
