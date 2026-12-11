@@ -1,0 +1,250 @@
+// Written by Valeria Anorve-Garibay
+// Selection on standing variation in Indigenous Americans since European colonization (SI 8.5)
+// Demographic model for MXL in 1KGP from Medina-Munoz et al. 2023, modified to include archaic admixture (Villanea and Peede et al. 2025)
+// Same model as the neutral simulations (SI 8.2, Supp. Fig. 16)
+// Generation time 29 years, no scaling factor
+// SEL_COEFF and OUTDIR are passed with -d from 01.ColonizationSweep.sh
+
+initialize() {
+	defineConstant("L", 1000001);
+	defineConstant("CHR_MID", 500000);
+
+	initializeMutationRate(1.2e-8);
+
+	// neutral mutations (one is made beneficial at colonization)
+	initializeMutationType("m1", 0.5, "f", 0.0);
+
+	initializeGenomicElementType("g1", m1, 1.0);
+	initializeGenomicElement(g1, 0, L-1);
+	initializeRecombinationRate(1e-8);
+}
+
+// p0: ancestral, burn-in of 10N generations
+1 early() {
+	defineConstant("simID", getSeed());
+	sim.addSubpop("p0", asInteger(round(13580.373657849503/1.0)));
+}
+
+// p1: archaic split from ancestral, 20,225 generations ago (586,525 years ago)
+135801 early() {
+	sim.addSubpopSplit("p1", asInteger(round(13249/1.0)), p0);
+}
+
+// p4: anatomically modern humans (AMH) split from ancestral, 16,671 generations ago (483,459 years ago)
+139355 early() {
+	sim.addSubpopSplit("p4", asInteger(round(27142.07281765073/1.0)), p0);
+}
+
+139355 late() {
+	p0.setSubpopulationSize(0);
+}
+
+// p2: Neanderthal and p3: Denisovan split, 15,090 generations ago (437,610 years ago)
+140936 early() {
+	sim.addSubpopSplit("p2", asInteger(round(826/1.0)), p1);
+	sim.addSubpopSplit("p3", asInteger(round(5083/1.0)), p1);
+}
+
+140936 late() {
+	p1.setSubpopulationSize(0);
+}
+
+// p5: OOA and p6: AFR split from AMH, 3,046 generations ago (88,334 years ago)
+152980 early() {
+	sim.addSubpopSplit("p5", asInteger(round(1834.8116479610317/1.0)), p4);
+	sim.addSubpopSplit("p6", asInteger(round(27142.07281765073/1.0)), p4);
+}
+
+152980 late() {
+	p4.setSubpopulationSize(0);
+}
+
+// AFR <-> OOA migration
+152981 early() {
+	p5.setMigrationRates(p6, 0.000158595);
+	p6.setMigrationRates(p5, 0.000158595);
+}
+
+// Neanderthal -> OOA, 2,069 generations ago (60,001 years ago)
+153957 early() {
+	p5.setMigrationRates(p2, 0.02);
+}
+
+153957 late() {
+	p5.setMigrationRates(p2, 0);
+}
+
+// p7: EUR and p8: EAS split from OOA, 1,764 generations ago (51,156 years ago)
+154262 early() {
+	sim.addSubpopSplit("p7", asInteger(round(2761.3347067250797/1.0)), p5);
+	sim.addSubpopSplit("p8", asInteger(round(1954.52946761033/1.0)), p5);
+}
+
+154262 late() {
+	p5.setMigrationRates(p6, 0);
+	p6.setMigrationRates(p5, 0);
+	p5.setSubpopulationSize(0);
+}
+
+// EUR and EAS exponential growth
+154263:156026 early() {
+	start_size = 2761;
+	end_size = 26462;
+	r = log(end_size / start_size);
+	gx = (sim.cycle - self.start + 1) / (self.end - self.start + 1);
+	size = asInteger(round(start_size * exp(r * gx)));
+	p7.setSubpopulationSize(size);
+
+	start_size = 1955;
+	end_size = 15364;
+	r = log(end_size / start_size);
+	gx = (sim.cycle - self.start + 1) / (self.end - self.start + 1);
+	size = asInteger(round(start_size * exp(r * gx)));
+	p8.setSubpopulationSize(size);
+}
+
+// migration among AFR, EUR and EAS
+154263 early() {
+	p7.setMigrationRates(p6, 2.50161e-05);
+	p6.setMigrationRates(p7, 2.50161e-05);
+	p8.setMigrationRates(p6, 3.29483e-06);
+	p6.setMigrationRates(p8, 3.29483e-06);
+	p8.setMigrationRates(p7, 6.62401e-05);
+	p7.setMigrationRates(p8, 6.62401e-05);
+}
+
+// Denisovan -> EAS, 1,552 generations ago (45,008 years ago)
+154474 early() {
+	p8.setMigrationRates(p3, 0.02);
+}
+
+154474 late() {
+	p8.setMigrationRates(p3, 0);
+}
+
+// Neanderthal and Denisovan extinction
+154475 late() {
+	p2.setSubpopulationSize(0);
+	p3.setSubpopulationSize(0);
+}
+
+// p9: Indigenous Americans (MXB) split from EAS, 1,123 generations ago (32,567 years ago)
+154903 early() {
+	sim.addSubpopSplit("p9", asInteger(round(1312.8044812722449/1.0)), p8);
+}
+
+// MXB exponential growth
+154904:156026 early() {
+	start_size = 1313;
+	end_size = 38462;
+	r = log(end_size / start_size);
+	gx = (sim.cycle - self.start + 1) / (self.end - self.start + 1);
+	size = asInteger(round(start_size * exp(r * gx)));
+	p9.setSubpopulationSize(size);
+}
+
+// p10: MXL from MXB and EUR admixture at colonization, 16 generations ago (464 years ago)
+156010 early() {
+	sim.addSubpop("p10", 20000);
+	p10.setMigrationRates(c(p9, p7), c(0.7508, 0.2492));
+}
+
+// selected mutation from standing variation in MXB, right after colonization
+156010 late() {
+	p10.setMigrationRates(c(p9, p7), c(0, 0));
+
+	// neutral mutations within 10 kb of the center of the region
+	window_half = 10000;
+	muts = p9.individuals.haplosomes.mutations;
+	muts = muts[muts.position >= CHR_MID - window_half & muts.position <= CHR_MID + window_half];
+
+	freqs_MXB = sim.mutationFrequencies(p9, muts);
+	freqs_EAS = sim.mutationFrequencies(p8, muts);
+	freqs_EUR = sim.mutationFrequencies(p7, muts);
+
+	// 1-5% in MXB and rare or absent (<=1%) in EAS and EUR
+	candidate_mask = (freqs_MXB > 0.01 & freqs_MXB <= 0.05) & (freqs_EAS <= 0.01) & (freqs_EUR <= 0.01);
+	muts = muts[candidate_mask];
+	if (size(muts)) {
+		mut = sample(muts, 1);
+		mut.setSelectionCoeff(SEL_COEFF);
+		defineConstant("SWEEP_MUT", mut);
+		catn("% simID=" + simID + " sweep mut id=" + mut.id + " pos=" + mut.position +
+			" origin_pop=p" + mut.subpopID +
+			" freq_MXB_at_colonization=" + sim.mutationFrequencies(p9, mut));
+	} else {
+		cat("% simID=" + simID + ": no contender found\n");
+	}
+
+	writeFile(OUTDIR + "/trajectory_" + simID + ".txt", "generation\tfreq_MXB\tfreq_MXB_sample\tfreq_EUR\tfreq_EUR_sample\tfreq_EAS\tfreq_EAS_sample\tfreq_MXL\tfreq_MXL_sample", append=F);
+}
+
+// selection only in MXB and MXL, neutral in AFR, EUR and EAS
+156010:156110 mutationEffect(m1, p6) { return 1.0; }
+156010:156110 mutationEffect(m1, p7) { return 1.0; }
+156010:156110 mutationEffect(m1, p8) { return 1.0; }
+
+// frequency trajectory for 100 generations after colonization
+// full deme and a sample of each group (MXB-WGS 50, EUR 99, EAS 103, MXB 5,833)
+156010:156110 late() {
+	if (!exists("SWEEP_MUT")) return;
+
+	freq_MXB = sim.mutationFrequencies(p9, SWEEP_MUT);
+	MXB_sampled_inds = sample(p9.individuals, 50);
+	freq_MXB_sample = mean(MXB_sampled_inds.haplosomes.containsMutations(SWEEP_MUT));
+
+	freq_EUR = sim.mutationFrequencies(p7, SWEEP_MUT);
+	EUR_sampled_inds = sample(p7.individuals, 99);
+	freq_EUR_sample = mean(EUR_sampled_inds.haplosomes.containsMutations(SWEEP_MUT));
+
+	freq_EAS = sim.mutationFrequencies(p8, SWEEP_MUT);
+	EAS_sampled_inds = sample(p8.individuals, 103);
+	freq_EAS_sample = mean(EAS_sampled_inds.haplosomes.containsMutations(SWEEP_MUT));
+
+	if (any(sim.subpopulations.id == 10)) {
+		freq_MXL = sim.mutationFrequencies(p10, SWEEP_MUT);
+		MXL_sampled_inds = sample(p10.individuals, 5833);
+		freq_MXL_sample = mean(MXL_sampled_inds.haplosomes.containsMutations(SWEEP_MUT));
+	} else {
+		freq_MXL = NAN;
+		freq_MXL_sample = NAN;
+	}
+
+	writeFile(OUTDIR + "/trajectory_" + simID + ".txt",
+		sim.cycle + "\t" +
+		freq_MXB + "\t" + freq_MXB_sample + "\t" +
+		freq_EUR + "\t" + freq_EUR_sample + "\t" +
+		freq_EAS + "\t" + freq_EAS_sample + "\t" +
+		freq_MXL + "\t" + freq_MXL_sample, append=T);
+
+	// stop when the selected mutation is lost or fixed
+	if (sum(sim.mutations.selectionCoeff) == 0.0) {
+		if (sum(sim.substitutions.selectionCoeff) == 0.0)
+			cat(simID + ": LOST in cycle " + sim.cycle + "\n");
+		else
+			cat(simID + ": FIXED in cycle " + sim.cycle + "\n");
+		sim.simulationFinished();
+	}
+}
+
+// MXB and EUR -> MXL
+156011 early() {
+	p10.setMigrationRates(p9, 0.0502);
+	p10.setMigrationRates(p7, 0.0573);
+}
+
+// AFR and EAS -> MXL
+156013 early() {
+	p10.setMigrationRates(p6, 0.11178);
+	p10.setMigrationRates(p8, 0.007422);
+}
+
+156013 late() {
+	p10.setMigrationRates(p6, 0);
+	p10.setMigrationRates(p8, 0);
+}
+
+156024 late() {
+	p10.setMigrationRates(p9, 0);
+	p10.setMigrationRates(p7, 0);
+}
