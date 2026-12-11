@@ -8,9 +8,9 @@
 import pandas as pd
 
 # paths
-REGIONS = "/path/to/selection/AI_merged_candidate_regions.txt"
-MSP_DIR = "/path/to/joint_maps/merged_files_3gaps_min10"
-OUT = "/path/to/selection/AI_merged_candidate_regions.msp"
+REGIONS = "AI_merged_candidate_regions.txt"
+MSP_DIR = "/users/vanorveg/data/data/IndigenousMXB/joint_maps/merged_files_3gaps_min10"
+OUT = "AI_merged_candidate_regions.msp"
 
 PAD = 200_000
 
