@@ -2,8 +2,6 @@
 # MXB GWAS summary statistics within the 109 candidate regions for adaptive introgression (SI 9.1)
 # Keeps only the SNPs inside a region and adds the region to each line
 # Regions from selection/candidates/07.AncestryBackgrounds.R (AI_merged_candidate_regions_JA-Net.txt)
-# REGENIE columns: CHROM GENPOS ID ALLELE0 ALLELE1 A1FREQ INFO N TEST BETA SE CHISQ P LOG10P EXTRA (EXTRA is empty)
-# regions use chr1, chr2, ... and CHROM uses 1, 2, ...
 
 import gzip
 import os
