@@ -113,6 +113,10 @@ genotypes = calls[order(genomic_region, individual, hap_number), .(
 ), by = .(genomic_region, metabolic_gene, individual)]
 genotypes[, hap_config := paste(sort(c(hap1, hap2)), collapse = "/"), by = .(genomic_region, metabolic_gene, individual)]
 
+# selected subwindow next to the genomic region
+genotypes = merge(genotypes, picked[, .(genomic_region, selected_subwindow = paste0(sub(":.*", "", genomic_region), ":", spos, "-", epos))], by = "genomic_region")
+setcolorder(genotypes, c("genomic_region", "selected_subwindow"))
+
 nrow(genotypes) # 6 regions x 5,783 individuals = 34,698
 genotypes[, .N, by = .(metabolic_gene, ag)][order(metabolic_gene, ag)]
 genotypes[, .(n_archaic = sum(ag),
@@ -148,3 +152,4 @@ dat = genotypes %>%
   dplyr::rename(name = individual) %>%
   left_join(mxb_data %>% dplyr::select(name, arch_region, state_name, lat_dd, lon_dd, all_of(COVAR), all_of(PHENO)), by = "name")
 fwrite(dat, file.path(OUT, "MXB_pheno_archaic_dosage_data_assoc.txt"), sep = "\t")
+
