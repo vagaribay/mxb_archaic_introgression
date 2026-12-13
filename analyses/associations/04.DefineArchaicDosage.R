@@ -1,6 +1,8 @@
 ### Written by Valeria Anorve-Garibay
 # Archaic dosage at the six metabolic candidate regions from JA-Net calls (SI 9.2)
-# For each region, picks the JA-Net subwindow overlapping the gene with the highest proportion of introgressed haplotypes
+# Candidate regions merge candidate 40 kb windows, so for each region:
+# 1. among the candidate 40 kb windows in the region that overlap the gene, the one(s) with the highest U20
+# 2. among the JA-Net subwindows overlapping that window and the gene, the one with the highest proportion of introgressed haplotypes
 # Archaic dosage is the number of introgressed haplotypes (0, 1 or 2) of an individual at that subwindow
 # Also correlates the selected subwindow with the other subwindows in the region (Supp. Fig. 20, 05.SuppFig20.R)
 # Writes the dosage with phenotypes and covariates for the association analyses
@@ -21,6 +23,8 @@ GLOBAL_ANC = file.path(BASE, "output/joint_lai/joint_anc/global_ancestry_props.c
 PHENO = c("LDL_INT", "HDL_INT", "Cholesterol_INT", "Triglycerides_INT", "Glucose_INT", "Diabetes",
           "LDL", "HDL", "Cholesterol", "Triglycerides", "Glucose")
 COVAR = c("age", "sex", "BMI_INT", "altitud", "AMR", "AFR", "EUR")
+
+WINDOWS = file.path(SEL, "U20_tract_freq_40kb_windows.txt") # selection/candidates/02.CandidateWindows.R
 
 # metabolic genes found by both GO and GWAS Catalog (01.IdentifyMetabolicGenes.R)
 candidate_genes = fread(file.path(OUT, "AI_metabolic_candidates_for_assoc.txt"))[criterion == "both", .(genomic_region, metabolic_gene)]
@@ -54,10 +58,6 @@ setorder(core, genomic_region, spos)
 core[, .(region_kb = (region_end[1] - region_start[1] + 1) / 1000, n_subwin = .N, n_in_gene = sum(in_gene),
          mean_subwin_kb = mean(epos - spos) / 1000), by = .(genomic_region, metabolic_gene)]
 
-# selected subwindow: highest proportion of introgressed haplotypes among those overlapping the gene
-picked = core[(in_gene)][, .SD[which.max(prop_introgressed)], by = genomic_region]
-picked[, .(genomic_region, metabolic_gene, spos, epos, n_introgressed, prop_introgressed)]
-
 # haplotype-level archaic calls (0/1) of the subwindows in a region
 archaic_matrix = function(r) {
   sub_r = core[genomic_region == r]
@@ -65,6 +65,25 @@ archaic_matrix = function(r) {
   rownames(m) = sub_r$spos
   m
 }
+
+# 1. candidate 40 kb windows in each region that overlap the gene, and the one(s) with the highest U20 (all of them if tied)
+win = fread(WINDOWS)[(is_candidate), .(chrom, win_start = start, win_end = end, U)]
+reg_bounds = unique(core[, .(genomic_region, metabolic_gene, chrom_r = sub(":.*", "", genomic_region), region_start, region_end, gene_start, gene_end)])
+reg_win = win[reg_bounds, on = .(chrom = chrom_r, win_start >= region_start, win_end <= region_end), nomatch = 0,
+              .(genomic_region, metabolic_gene, win_start = x.win_start, win_end = x.win_end, U, gene_start, gene_end)]
+reg_win[, win_in_gene := win_start <= gene_end & win_end >= gene_start]
+reg_win[, .(genomic_region, metabolic_gene, win_start, win_end, U, win_in_gene)] # all candidate windows per region
+top_win = reg_win[(win_in_gene)][, .SD[U == max(U)], by = genomic_region]
+top_win[, .(genomic_region, metabolic_gene, win_start, win_end, U)] # top U20 window(s) overlapping the gene
+core[, in_top_u20 := mapply(function(r, a, b) any(top_win[genomic_region == r, a <= win_end & b >= win_start]), genomic_region, spos, epos)]
+
+# 2. among the subwindows overlapping that window and the gene, the highest proportion of introgressed haplotypes
+picked = core[(in_gene) & (in_top_u20)][order(-prop_introgressed, spos)][, .SD[1], by = genomic_region]
+stopifnot(nrow(picked) == uniqueN(core$genomic_region)) # every gene overlaps its top U20 window
+picked[, .(genomic_region, metabolic_gene, spos, epos, n_introgressed, prop_introgressed)]
+
+# subwindows of TPCN2, numbered by position
+core[metabolic_gene == "TPCN2", .(sw = paste0("sw", .I), spos, epos, in_gene, in_top_u20, prop_introgressed)]
 
 # Pearson correlations between the selected subwindow and the other subwindows (SI 9.2)
 cor_long = rbindlist(lapply(picked$genomic_region, function(r) {
@@ -152,4 +171,5 @@ dat = genotypes %>%
   dplyr::rename(name = individual) %>%
   left_join(mxb_data %>% dplyr::select(name, arch_region, state_name, lat_dd, lon_dd, all_of(COVAR), all_of(PHENO)), by = "name")
 fwrite(dat, file.path(OUT, "MXB_pheno_archaic_dosage_data_assoc.txt"), sep = "\t")
+
 
