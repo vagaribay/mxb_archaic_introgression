@@ -1,6 +1,6 @@
 ### Written by Valeria Anorve-Garibay
 # Supp. Fig. 21: continental ancestry background of introgressed and non-introgressed haplotypes at the six metabolic candidate regions (SI 9.3)
-# From the JA-Net calls at the selected subwindow of each region (04.ArchaicDosage.R)
+# From the JA-Net calls at the selected subwindow of each region (04.DefineArchaicDosage.R)
 # Also prints the correlation between archaic dosage and genome-wide AMR ancestries (Fig. 4b)
 
 library(data.table)
