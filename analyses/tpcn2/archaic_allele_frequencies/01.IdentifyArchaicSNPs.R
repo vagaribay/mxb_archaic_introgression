@@ -28,3 +28,14 @@ tp[, .(CHROM, POS, REF, ALT, archaic_allele, archaic_source, archaic_freq_afr = 
 
 fwrite(tp[, .(CHROM, POS, REF, ALT, archaic_allele, archaic_source, archaic_freq_afr, archaic_freq_mxb)],
        file.path(OUT, "TPCN2_archaic_snps.txt"), sep = "\t")
+
+HG19 = "/Users/valeriaanorve-garibay/Downloads/hglft_genome_5890a_f04280.bed"
+# hg19 positions of the 16 Neanderthal-specific SNPs for the ancient genomes (SI 10.3)
+# UCSC liftOver (hg38 to hg19)
+hg19 = fread(HG19, header = FALSE, col.names = c("CHROM", "start", "POS_hg19", "name", "score"))
+hg19[, POS := as.integer(sub(".*:([0-9]+)-.*", "\\1", name))]
+tp = merge(tp, hg19[, .(CHROM, POS, POS_hg19)], by = c("CHROM", "POS"), all.x = TRUE)
+tp[archaic_source == "Neanderthal", .(CHROM, POS, POS_hg19)]
+
+fwrite(tp[archaic_source == "Neanderthal", .(CHROM, POS, POS_hg19, REF, ALT, archaic_allele)],
+       file.path(OUT, "TPCN2_neanderthal_snps_hg19.txt"), sep = "\t")
