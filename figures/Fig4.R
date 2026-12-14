@@ -20,7 +20,7 @@ LADDER = file.path(OUT, "results_tpcn2")
 FIG_MAIN = file.path(THESIS, "figures/main")
 
 MIN_N = 40
-anc_order = c("AMR/AMR", "AMR/EUR", "AFR/AMR", "EUR/EUR", "AFR/EUR", "AFR/AFR")
+anc_order = c("AFR/AFR", "AFR/EUR", "AFR/AMR", "EUR/EUR", "EUR/AMR", "AMR/AMR")
 trait_cols = c(Cholesterol = "#E69F00", HDL = "#CC79A7", LDL = "#009E73", Triglycerides = "#D55E00", Glucose = "#0072B2")
 
 dat = fread(file.path(OUT, "MXB_pheno_archaic_dosage_data_assoc.txt"))
@@ -40,7 +40,7 @@ dat = dat[complete.cases(dat[, .(ag, age, sex, BMI_INT, AMR)])]
 # local ancestry background at the selected subwindow, e.g. "AMR:1/EUR:0" -> "AMR/EUR"
 dat[, local_anc := gsub(":[01]", "", hap_config)]
 dat[local_anc == "AMR/AFR", local_anc := "AFR/AMR"]
-dat[local_anc == "EUR/AMR", local_anc := "AMR/EUR"]
+dat[local_anc == "AMR/EUR", local_anc := "EUR/AMR"]
 dat[local_anc == "EUR/AFR", local_anc := "AFR/EUR"]
 dat[, local_anc := factor(local_anc, levels = anc_order)]
 
@@ -122,4 +122,4 @@ fig4 = ((pA | pB) + plot_layout(widths = c(1.3, 1.1))) /
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(size = 11, face = "bold"), plot.tag.location = "plot", plot.tag.position = "topleft")
 
-ggsave(file.path(FIG_MAIN, "Fig4.png"), fig4, width = 9, height = 7, dpi = 300)
+ggsave(file.path(FIG_MAIN, "Figure4.png"), fig4, width = 9, height = 7, dpi = 300)
